@@ -22,6 +22,9 @@
   <script type="text/babel">
     const { useState } = React;
 
+    /* ── 여행 사진 (찍은 순서) ── */
+    const PHOTOS = [['01-fukuoka-airport','후쿠오카 공항, 여행의 시작'],['02-okusu','숲속의 거대한 녹나무'],['03-cups','아리타 도자기 찻잔이 가득한 선반'],['04-cafe','찻잔 너머로 본 도자기 카페'],['05-vase-leaves','도자기 화병에 꽂힌 초록 잎'],['06-vase-flowers','노란 꽃 한 다발'],['07-ryokan-room','료칸 방 안에서'],['08-ryokan-garden','료칸 정원의 소나무와 아침 하늘'],['09-flower-wall','담쟁이 벽과 꽃바구니 아래에서'],['10-palace','팰리스 하우스텐보스 앞에서'],['11-cello-fountain','붉은 분수 속 첼로 연주'],['12-light-waterfall','빛으로 만든 폭포와 돔 탑'],['13-mossy-garden','이끼 낀 가지 너머의 정원'],['14-kujukushima','구주쿠시마, 바다 위에 흩어진 섬들'],['15-windmill','풍차와 노란 꽃밭'],['16-arita-street','아리타 옛 거리를 걷는 뒷모습'],['17-arita-corner','비 갠 아리타의 오래된 가게'],['18-shrine-alley','신사 계단으로 이어지는 골목'],['19-htb-night','하우스텐보스의 밤, 물 위의 불빛']];
+
     /* ── 이동 구간 ── */
     const Drive = ({ dist, time }) => (
       <div className="flex items-center gap-2 my-3 ml-10 px-3 py-2 rounded-lg border border-dashed border-gray-200 bg-gray-50 text-xs text-gray-400">
@@ -255,6 +258,7 @@
     ════════════════════════════════ */
     function App() {
       const [tab, setTab] = useState('schedule');
+      const [view, setView] = useState(null);
       const [open, setOpen] = useState({ d1:true, d2:false, d3:false, d4:false });
       const toggle = id => setOpen(p => ({ ...p, [id]: !p[id] }));
 
@@ -291,7 +295,7 @@
 
             {/* ── 탭 ── */}
             <div className="flex px-4 mt-5 gap-2">
-              {[['schedule','📅 상세 일정표'],['info','🗂 예약 정보']].map(([t,lbl]) => (
+              {[['schedule','📅 일정'],['photos','📷 사진'],['info','🗂 정보']].map(([t,lbl]) => (
                 <button key={t} onClick={() => setTab(t)}
                   className={`flex-1 py-3 font-bold rounded-xl transition text-sm shadow ${tab!==t ? 'bg-white text-gray-500' : ''}`}
                   style={tab===t ? { background:GRAD, color:'#fff' } : {}}>
@@ -354,6 +358,35 @@
                 </div>
               )}
 
+
+              {/* ══ 사진 탭 ══ */}
+              {tab === 'photos' && (
+                <div className="pb-10">
+                  <p className="text-xs text-gray-400 mb-3 px-1">찍은 순서대로 · 사진을 누르면 크게 볼 수 있어요</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {PHOTOS.map(([f,c],i) => (
+                      <button key={f} onClick={() => setView(i)}
+                        className={`relative overflow-hidden rounded-xl bg-gray-100 ${i % 5 === 0 ? 'col-span-2 aspect-[16/10]' : 'aspect-square'}`}>
+                        <img src={`photos/${f}.jpg`} alt={c} loading="lazy" className="w-full h-full object-cover" />
+                        <span className="absolute left-0 right-0 bottom-0 text-left text-white text-[11px] px-2 py-1.5"
+                          style={{background:'linear-gradient(transparent,rgba(0,0,0,.6))'}}>{c}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {view !== null && (
+                    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4" style={{background:'rgba(0,0,0,.92)'}}
+                      onClick={() => setView(null)}>
+                      <img src={`photos/${PHOTOS[view][0]}.jpg`} alt={PHOTOS[view][1]} className="max-h-[80vh] max-w-full rounded-lg" />
+                      <p className="text-white text-sm mt-3">{PHOTOS[view][1]}</p>
+                      <div className="flex gap-3 mt-4" onClick={e => e.stopPropagation()}>
+                        <button className="w-11 h-11 rounded-full bg-white/20 text-white" onClick={() => setView((view + PHOTOS.length - 1) % PHOTOS.length)}>←</button>
+                        <span className="text-white/70 text-sm self-center">{view + 1} / {PHOTOS.length}</span>
+                        <button className="w-11 h-11 rounded-full bg-white/20 text-white" onClick={() => setView((view + 1) % PHOTOS.length)}>→</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
               {/* ══ 예약 정보 탭 ══ */}
               {tab === 'info' && (
                 <div className="space-y-4 pb-10">
